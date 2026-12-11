@@ -28,7 +28,7 @@ app.use(express.json({ limit: '1mb' }));
 
 // Better Auth JWT verification. Better Auth runs inside the Next.js client app, so
 // public keys live at `${AUTH_URL}/api/auth/jwks`. Never trust user-supplied identity.
-const authBaseURL = process.env.AUTH_URL || process.env.CLIENT_URL || 'http://localhost:3000';
+const authBaseURL = process.env.AUTH_URL || process.env.CLIENT_URL;
 const jwks = createRemoteJWKSet(new URL(`${authBaseURL}/api/auth/jwks`));
 
 async function authenticate(req, res, next) {
@@ -91,7 +91,7 @@ let newsletterCollection;
 async function connectToMongoDB() {
   await client.connect();
 
-  const db = client.db('Togetherly');
+  const db = client.db('ticketoDb');
 
   eventsCollection = db.collection('events');
   joinsCollection = db.collection('joinedEvents');
@@ -159,7 +159,6 @@ function validateEvent(data) {
 
   return null;
 }
-
 
 app.get('/', (req, res) => {
   res.send('Togetherly API is running.');
@@ -343,7 +342,6 @@ app.patch('/api/events/:id', authenticate, async (req, res, next) => {
     });
   } catch (error) {
     next(error);
-    api;
   }
 });
 // Delete event
@@ -614,3 +612,4 @@ connectToMongoDB()
     console.error('MongoDB connection failed:', error);
     process.exit(1);
   });
+export default app;
